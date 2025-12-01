@@ -2,7 +2,6 @@ package interfaces;
 
 import dominio.Vehiculo;
 import exceptions.ServicioLavadoException;
-import exceptions.ServicioTecnicoException;
 
 public interface ServicioLavado {
 

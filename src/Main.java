@@ -9,33 +9,33 @@ import java.util.*;
 public class Main {
     static Scanner entrada = new Scanner(System.in);
     Taller taller = new Taller();
-    public static List<Vehiculo> vehiculosNuevosRegistrados = new ArrayList<>();
+    public static List<Vehiculo> vehiculosRegistrados = new ArrayList<>();
     public static Queue<Vehiculo> vehiculosUsadosRegistrados = new LinkedList<>();
     public static void main(String[] args) throws InterruptedException {
-        int opcion;
+        String opcion;
         System.out.println("Sistema de registro, servicios de Taller y Lavado de vehículos");
         do {
             System.out.println("--------Ingrese un número para la operación que quiere realizar--------");
             System.out.println("1 -> Registrar un vehículo");
-            System.out.println("2 -> Realizar servicio técnico a un vehículo");
-            System.out.println("3 -> Realizar lavado a un vehículo");
+            System.out.println("2 -> Realizar servicio técnico y lavado de los vehículos usados, para exposicion");
+            System.out.println("3 -> Mostrar todos los vehiculos registrados");
             System.out.println("4 -> Salir");
-            opcion = entrada.nextInt();
+            opcion = entrada.nextLine();
 
-            switch (opcion) {
-                case 1:
+            switch (opcion.trim()) {
+                case "1":
                     System.out.println("Ha seleccionado registrar un vehículo");
                     registrarVehiculo();
                     break;
-                case 2:
+                case "2":
                     System.out.println("Ha seleccionado realizar servicio técnico a un vehículo");
-                    // Lógica para servicio técnico
-                    break;
-                case 3:
-                    System.out.println("Ha seleccionado realizar lavado a un vehículo");
 
                     break;
-                case 4:
+                case "3":
+                    System.out.println("Ha seleccionado mostrar todos los vehiculos registrados");
+
+                    break;
+                case "4":
                     System.out.println("Saliendo del sistema...");
                     Thread.sleep(4000);
                     System.out.println("\n");
@@ -43,40 +43,39 @@ public class Main {
                 default:
                     System.out.println("Opción no válida. Por favor, intente de nuevo.");
             }
-        } while (opcion != 4);
+        } while (!opcion.equals("4"));
         entrada.close();
         System.out.println("Ha salido del sistema. ¡Hasta luego!");
     }
 
     private static void registrarVehiculo() throws InterruptedException {
-        int opcion;
+        String opcion;
         do {
             System.out.println("--------Ingrese un número para el tipo de vehiculo que quiere ingresar--------");
             System.out.println("1 -> Motovehiculo");
             System.out.println("2 -> Automovil");
             System.out.println("3 -> Camioneta");
             System.out.println("4 -> Volver al menu anterior");
-            opcion = entrada.nextInt();
-            entrada.nextLine();
+            opcion = entrada.nextLine();
             String tipoVehiculo="";
 
-            switch (opcion) {
-                case 1:
+            switch (opcion.trim()) {
+                case "1":
                     System.out.println("Ha seleccionado registrar una motocicleta");
                     tipoVehiculo = "la motocicleta";
-                    registrarVehiculoEspecifico(opcion, tipoVehiculo);
+                    registrarVehiculoEspecifico(Integer.parseInt(opcion.trim()), tipoVehiculo);
                     break;
-                case 2:
+                case "2":
                     System.out.println("Ha seleccionado registrar un automovil");
                     tipoVehiculo = "el automovil";
-                    registrarVehiculoEspecifico(opcion, tipoVehiculo);
+                    registrarVehiculoEspecifico(Integer.parseInt(opcion.trim()), tipoVehiculo);
                     break;
-                case 3:
+                case "3":
                     System.out.println("Ha seleccionado registrar una camioneta");
                     tipoVehiculo = "la camioneta";
-                    registrarVehiculoEspecifico(opcion, tipoVehiculo);
+                    registrarVehiculoEspecifico(Integer.parseInt(opcion.trim()), tipoVehiculo);
                     break;
-                case 4:
+                case "4":
                     System.out.print("Volviendo al menu anterior...");
                     Thread.sleep(4000);
                     System.out.println("\n");
@@ -85,7 +84,7 @@ public class Main {
                     System.out.println("Opción no válida. Por favor, intente de nuevo.");
                     break;
             }
-        } while (opcion != 4);
+        } while (!opcion.equals("4"));
     }
 
     private static void registrarVehiculoEspecifico(int opcion, String tipoVehiculo) throws InterruptedException {
@@ -97,9 +96,9 @@ public class Main {
         System.out.println("Ingrese el modelo de "+tipoVehiculo);
         String modelo = entrada.nextLine();
         System.out.println("Ingrese el año");
-        Integer anio= ingresoEnteros();
-        Boolean nuevo = false;
-        if (anio == LocalDateTime.now().getYear()){
+        int anio= ingresoAnio();
+        boolean nuevo = false;
+        if (anio >= LocalDateTime.now().getYear()-1){
             System.out.println("Es un vehiculo nuevo? Ingrese Si o No");
             nuevo = ingresoBooleanos();
         }
@@ -110,16 +109,15 @@ public class Main {
         System.out.println("Registrando el vehiculo...");
         Thread.sleep(4000);
         System.out.println("Vehiculo: "+nuevoVehiculoRegistrado+", registrado con exito");
-        if(nuevoVehiculoRegistrado.isNuevo()){
-            vehiculosNuevosRegistrados.add(nuevoVehiculoRegistrado);
-        } else{
+        if(!nuevoVehiculoRegistrado.isNuevo()){
             vehiculosUsadosRegistrados.offer(nuevoVehiculoRegistrado);
         }
+        vehiculosRegistrados.add(nuevoVehiculoRegistrado);
     }
 
-    private static Vehiculo crearVehiculo(String marca, String modelo, Integer anio,
-                                      Boolean nuevo, String color, Integer opcion) {
-        Boolean valido = false;
+    private static Vehiculo crearVehiculo(String marca, String modelo, int anio,
+                                      boolean nuevo, String color, int opcion) {
+        boolean valido = false;
         Vehiculo vehiculo = null;
         String opcionModelo = "";
         switch (opcion){
@@ -131,7 +129,7 @@ public class Main {
                 TipoMotocicleta tipoMotocicletaEnum = null;
                 while(!valido){
                     try {
-                        tipoMotocicletaEnum = TipoMotocicleta.valueOf(opcionModelo.toUpperCase());
+                        tipoMotocicletaEnum = TipoMotocicleta.valueOf(opcionModelo.trim().toUpperCase());
                         valido = true;
                     } catch (IllegalArgumentException e){
                         System.out.println("El modelo indicado no corresponde, ingrese nuevamente de los que figuran en" +
@@ -152,7 +150,7 @@ public class Main {
                 TipoAutomovil tipoAutomovilEnum = null;
                 while(!valido){
                     try {
-                        tipoAutomovilEnum = TipoAutomovil.valueOf(opcionModelo.toUpperCase());
+                        tipoAutomovilEnum = TipoAutomovil.valueOf(opcionModelo.trim().toUpperCase());
                         valido = true;
                     } catch (IllegalArgumentException e){
                         System.out.println("El modelo indicado no corresponde, ingrese nuevamente de los que figuran en" +
@@ -173,7 +171,7 @@ public class Main {
                 TipoCamioneta tipoCamionetaEnum = null;
                 while(!valido){
                     try {
-                        tipoCamionetaEnum = TipoCamioneta.valueOf(opcionModelo.toUpperCase());
+                        tipoCamionetaEnum = TipoCamioneta.valueOf(opcionModelo.trim().toUpperCase());
                         valido = true;
                     } catch (IllegalArgumentException e){
                         System.out.println("El modelo indicado no corresponde, ingrese nuevamente de los que figuran en" +
@@ -193,9 +191,9 @@ public class Main {
         return vehiculo;
     }
 
-    private static Boolean ingresoBooleanos() {
+    private static boolean ingresoBooleanos() {
         boolean valido = false;
-        Boolean booleano = false;
+        boolean booleano = false;
         String siNo;
         while (!valido) {
             siNo = entrada.nextLine();
@@ -213,14 +211,19 @@ public class Main {
         return booleano;
     }
 
-    private static Integer ingresoEnteros() {
+    private static int ingresoAnio() {
         boolean valido = false;
-        Integer numero = 0;
+        int numero = 0;
         while (!valido) {
             String num = entrada.nextLine();
             try {
-                numero = Integer.parseInt(num);
-                valido = true;
+                numero = Integer.parseInt(num.trim());
+                if(numero > 1900 && numero <= LocalDateTime.now().getYear()){
+                    valido = true;
+                } else{
+                    System.out.println("Error: Debe ingresar un número de año válido");
+                    System.out.println("Ingrese el año:");
+                }
             } catch (NumberFormatException e) {
                 System.out.println("Error: Debe ingresar un número válido");
                 System.out.println("Ingrese el año:");

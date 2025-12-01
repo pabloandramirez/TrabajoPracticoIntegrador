@@ -31,7 +31,7 @@ public class Motocicleta extends Vehiculo implements Serializable {
     public String toString() {
         return "Motocicleta{" +
                 super.toString() +
-                ", tipo de motocicleta = " + tipoMotocicleta +
+                ", tipo de motocicleta = " + tipoMotocicleta.getDescripcion() +
                 '}';
     }
 }

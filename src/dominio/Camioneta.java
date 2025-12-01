@@ -31,7 +31,7 @@ public class Camioneta extends Vehiculo implements Serializable {
     public String toString() {
         return "Camioneta{" +
                 super.toString() +
-                ", tipo de camioneta = " + tipoCamioneta +
+                ", tipo de camioneta = " + tipoCamioneta.getDescripcion() +
                 '}';
     }
 }
