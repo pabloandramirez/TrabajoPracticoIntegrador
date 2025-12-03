@@ -1,5 +1,6 @@
 package dominio;
 
+import enums.TipoCamioneta;
 import enums.TipoMotocicleta;
 
 import java.io.Serial;
@@ -21,9 +22,17 @@ public class Motocicleta extends Vehiculo implements Serializable {
     public Motocicleta() {
     }
 
-    public Motocicleta(String marca, String modelo, int anio, boolean nuevo,
+    @Override
+    public String toCSV() {
+        return "id: " + super.getId() + ", marca: " + super.getMarca() + ", modelo: " + super.getModelo() + ", año: " +
+                super.getAnio() + ", nuevo: " + super.isNuevo() +  ", mantenimiento preventivo: " +
+                super.isMantenimientoPreventivo() + ", color: " + super.getColor() + ", tipo de motocicleta: " +
+                tipoMotocicleta.getDescripcion();
+    }
+
+    public Motocicleta(int id, String marca, String modelo, int anio, boolean nuevo, boolean mantenimientoPreventivo,
                        String color, TipoMotocicleta tipoMotocicleta) {
-        super(marca, modelo, anio, nuevo, color);
+        super(id, marca, modelo, anio, nuevo, mantenimientoPreventivo, color);
         this.tipoMotocicleta = tipoMotocicleta;
     }
 

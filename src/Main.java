@@ -1,16 +1,18 @@
+import dao.VehiculoPersistencia;
 import dominio.*;
 import enums.TipoAutomovil;
 import enums.TipoCamioneta;
 import enums.TipoMotocicleta;
 
+import java.io.File;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 
 public class Main {
     static Scanner entrada = new Scanner(System.in);
-    Taller taller = new Taller();
-    public static List<Vehiculo> vehiculosRegistrados = new ArrayList<>();
-    public static Queue<Vehiculo> vehiculosUsadosRegistrados = new LinkedList<>();
+    static Taller taller = new Taller();
+    public static VehiculoPersistencia vehiculoPersistencia = new VehiculoPersistencia();
     public static void main(String[] args) throws InterruptedException {
         String opcion;
         System.out.println("Sistema de registro, servicios de Taller y Lavado de vehículos");
@@ -19,7 +21,9 @@ public class Main {
             System.out.println("1 -> Registrar un vehículo");
             System.out.println("2 -> Realizar servicio técnico y lavado de los vehículos usados, para exposicion");
             System.out.println("3 -> Mostrar todos los vehiculos registrados");
-            System.out.println("4 -> Salir");
+            System.out.println("4 -> Modificar un vehículo");
+            System.out.println("5 -> Eliminar un vehículo");
+            System.out.println("6 -> Salir");
             opcion = entrada.nextLine();
 
             switch (opcion.trim()) {
@@ -29,13 +33,21 @@ public class Main {
                     break;
                 case "2":
                     System.out.println("Ha seleccionado realizar servicio técnico a un vehículo");
-
+                    realizarServicioTecnico();
                     break;
                 case "3":
                     System.out.println("Ha seleccionado mostrar todos los vehiculos registrados");
-
+                    mostrarVehiculos();
                     break;
                 case "4":
+                    System.out.println("Ha seleccionado modificar un vehículo");
+                    modificarVehiculo();
+                    break;
+                case "5":
+                    System.out.println("Ha seleccionado eliminar un vehículo");
+                    eliminarVehiculo();
+                    break;
+                case "6":
                     System.out.println("Saliendo del sistema...");
                     Thread.sleep(4000);
                     System.out.println("\n");
@@ -43,9 +55,99 @@ public class Main {
                 default:
                     System.out.println("Opción no válida. Por favor, intente de nuevo.");
             }
-        } while (!opcion.equals("4"));
+        } while (!opcion.equals("6"));
         entrada.close();
         System.out.println("Ha salido del sistema. ¡Hasta luego!");
+    }
+
+    private static void eliminarVehiculo() {
+        System.out.println("Ingrese el ID del vehículo que desea eliminar:");
+        int id = ingresoEntero();
+        try {
+            vehiculoPersistencia.eliminar(id);
+        } catch (IOException e) {
+            System.err.println("Error al eliminar el vehículo: " + e.getMessage());
+        }
+    }
+
+    private static void mostrarVehiculos() {
+        try {
+            List<Vehiculo> vehiculos = vehiculoPersistencia.leerTodos();
+            if (vehiculos.isEmpty()) {
+                System.out.println("No hay vehículos registrados.");
+            } else {
+                System.out.println("Vehículos registrados:");
+                for (Vehiculo v : vehiculos) {
+                    System.out.println(v.toCSV());
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Error al leer los vehículos: " + e.getMessage());
+        }
+    }
+
+    private static void modificarVehiculo() {
+        System.out.println("Ingrese el ID del vehículo que desea modificar:");
+        int id = ingresoEntero();
+        try {
+            Vehiculo vehiculoExistente = vehiculoPersistencia.buscarPorId(id);
+            if (vehiculoExistente == null) {
+                System.out.println("No se encontró un vehículo con el ID proporcionado.");
+                return;
+            }
+            System.out.println("Vehículo encontrado: " + vehiculoExistente.toCSV());
+            System.out.println("Ingrese los nuevos datos del vehículo:");
+
+            System.out.println("Ingrese la marca del vehículo:");
+            String marca = entrada.nextLine();
+            System.out.println("Ingrese el modelo del vehículo:");
+            String modelo = entrada.nextLine();
+            System.out.println("Ingrese el año del vehículo:");
+            int anio = ingresoEntero();
+            boolean nuevo = false;
+            if (anio >= LocalDateTime.now().getYear()-1){
+                System.out.println("Es un vehiculo nuevo? Ingrese Si o No");
+                nuevo = ingresoBooleanos();
+            }
+            System.out.println("Ingrese el color del vehículo:");
+            String color = entrada.nextLine();
+
+            // Actualizar los datos del vehículo existente
+            vehiculoExistente.setMarca(marca);
+            vehiculoExistente.setModelo(modelo);
+            vehiculoExistente.setAnio(anio);
+            vehiculoExistente.setNuevo(nuevo);
+            vehiculoExistente.setColor(color);
+
+            boolean modificado = vehiculoPersistencia.modificar(vehiculoExistente);
+            if (modificado) {
+                System.out.println("Vehículo modificado correctamente.");
+            } else {
+                System.out.println("No se pudo modificar el vehículo.");
+            }
+        } catch (IOException e) {
+            System.err.println("Error al modificar el vehículo: " + e.getMessage());
+        }
+    }
+
+    private static void realizarServicioTecnico() {
+        System.out.println("Iniciando el servicio técnico y lavado de los vehículos usados para exposición...");
+        Queue<Vehiculo> colaVehiculosUsados = null;
+        try {
+            colaVehiculosUsados = vehiculoPersistencia.cargarColaUsados();
+            while (!colaVehiculosUsados.isEmpty()) {
+                Vehiculo vehiculoActual = colaVehiculosUsados.poll();
+                taller.servicioTecnico(vehiculoActual);
+                vehiculoActual.setMantenimientoPreventivo(true);
+                vehiculoPersistencia.modificar(vehiculoActual);
+            }
+            vehiculoPersistencia.eliminarColaUsados();
+            System.out.println("Se han procesado todos los vehículos usados para exposición.");
+        } catch (IOException e) {
+            System.err.println("Error al leer la cola de vehículos usados: " + e.getMessage());
+        } catch (exceptions.ServicioTecnicoException e) {
+            System.err.println("Error durante el servicio técnico: " + e.getMessage());
+        }
     }
 
     private static void registrarVehiculo() throws InterruptedException {
@@ -96,7 +198,7 @@ public class Main {
         System.out.println("Ingrese el modelo de "+tipoVehiculo);
         String modelo = entrada.nextLine();
         System.out.println("Ingrese el año");
-        int anio= ingresoAnio();
+        int anio= ingresoEntero();
         boolean nuevo = false;
         if (anio >= LocalDateTime.now().getYear()-1){
             System.out.println("Es un vehiculo nuevo? Ingrese Si o No");
@@ -107,12 +209,16 @@ public class Main {
         System.out.println("Ingrese el tipo de "+tipoVehiculo+ " de la lista de opciones");
         Vehiculo nuevoVehiculoRegistrado = crearVehiculo(marca, modelo, anio, nuevo, color, opcion);
         System.out.println("Registrando el vehiculo...");
+        try {
+            if (!nuevoVehiculoRegistrado.isNuevo()) {
+                vehiculoPersistencia.agregarColaUsados(nuevoVehiculoRegistrado);
+            }
+            vehiculoPersistencia.agregar(nuevoVehiculoRegistrado);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         Thread.sleep(4000);
         System.out.println("Vehiculo: "+nuevoVehiculoRegistrado+", registrado con exito");
-        if(!nuevoVehiculoRegistrado.isNuevo()){
-            vehiculosUsadosRegistrados.offer(nuevoVehiculoRegistrado);
-        }
-        vehiculosRegistrados.add(nuevoVehiculoRegistrado);
     }
 
     private static Vehiculo crearVehiculo(String marca, String modelo, int anio,
@@ -120,6 +226,13 @@ public class Main {
         boolean valido = false;
         Vehiculo vehiculo = null;
         String opcionModelo = "";
+        int indice = 0;
+        try {
+            indice = vehiculoPersistencia.generarNuevoId();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        boolean mantenimientoPreventivo = nuevo;
         switch (opcion){
             case 1:
                 for (TipoMotocicleta tipoMoto: TipoMotocicleta.values()) {
@@ -140,7 +253,7 @@ public class Main {
                         opcionModelo = entrada.nextLine();
                     }
                 }
-                vehiculo = new Motocicleta(marca, modelo, anio, nuevo, color, tipoMotocicletaEnum);
+                vehiculo = new Motocicleta(indice, marca, modelo, anio, nuevo, mantenimientoPreventivo, color, tipoMotocicletaEnum);
                 break;
             case 2:
                 for (TipoAutomovil tipoAuto: TipoAutomovil.values()) {
@@ -161,7 +274,7 @@ public class Main {
                         opcionModelo = entrada.nextLine();
                     }
                 }
-                vehiculo = new Automovil(marca, modelo, anio, nuevo, color, tipoAutomovilEnum);
+                vehiculo = new Automovil(indice, marca, modelo, anio, nuevo, mantenimientoPreventivo, color, tipoAutomovilEnum);
                 break;
             case 3:
                 for (TipoCamioneta tipoCamioneta: TipoCamioneta.values()) {
@@ -182,7 +295,7 @@ public class Main {
                         opcionModelo = entrada.nextLine();
                     }
                 }
-                vehiculo = new Camioneta(marca, modelo, anio, nuevo, color, tipoCamionetaEnum);
+                vehiculo = new Camioneta(indice, marca, modelo, anio, nuevo, mantenimientoPreventivo, color, tipoCamionetaEnum);
                 break;
             default:
                 System.out.println("Opción no válida. Por favor, intente de nuevo.");
@@ -211,14 +324,14 @@ public class Main {
         return booleano;
     }
 
-    private static int ingresoAnio() {
+    private static int ingresoEntero() {
         boolean valido = false;
         int numero = 0;
         while (!valido) {
             String num = entrada.nextLine();
             try {
                 numero = Integer.parseInt(num.trim());
-                if(numero > 1900 && numero <= LocalDateTime.now().getYear()){
+                if(numero > 0){
                     valido = true;
                 } else{
                     System.out.println("Error: Debe ingresar un número de año válido");

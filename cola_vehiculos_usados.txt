@@ -1,0 +1,1 @@
+id: 3, marca: toyota, modelo: yaris, año: 2021, nuevo: false, mantenimiento preventivo: false, color: verde, tipo de automovil: Sedan

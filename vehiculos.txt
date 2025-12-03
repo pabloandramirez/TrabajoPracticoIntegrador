@@ -1,0 +1,2 @@
+id: 2, marca: honda, modelo: city, año: 2022, nuevo: false, mantenimiento preventivo: true, color: gris, tipo de automovil: Sedan
+id: 3, marca: toyota, modelo: yaris, año: 2021, nuevo: false, mantenimiento preventivo: false, color: verde, tipo de automovil: Sedan

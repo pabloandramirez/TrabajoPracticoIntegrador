@@ -23,7 +23,6 @@ public class Taller implements ServicioTaller, Serializable {
             if(!vehiculo.isNuevo()){
                 System.out.println("Se inicia el servicio técnico del vehículo "+ vehiculo.toString());
                 Thread.sleep(2000);
-                vehiculo.setMantenimientoPreventivo(true);
                 System.out.println("Se realizó el servicio técnico. El vehiculo "+vehiculo.toString()+
                         " esta apto para la venta."+ " Fecha de mantenimiento: "+ LocalDate.now()+
                         ". Se lleva para lavado y detallado para la exhibición");

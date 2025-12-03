@@ -1,5 +1,6 @@
 package dominio;
 
+import enums.TipoAutomovil;
 import enums.TipoCamioneta;
 
 import java.io.Serial;
@@ -21,9 +22,18 @@ public class Camioneta extends Vehiculo implements Serializable {
     public Camioneta() {
     }
 
-    public Camioneta(String marca, String modelo, int anio, boolean nuevo,
+    @Override
+    public String toCSV() {
+        return "id: " + super.getId() + ", marca: " + super.getMarca() + ", modelo: " + super.getModelo() + ", año: " +
+                super.getAnio() + ", nuevo: " + super.isNuevo() + ", mantenimiento preventivo: " +
+                super.isMantenimientoPreventivo() + ", color: " + super.getColor() + ", tipo de camioneta: " +
+                tipoCamioneta.getDescripcion();
+    }
+
+
+    public Camioneta(int id, String marca, String modelo, int anio, boolean nuevo, boolean mantenimientoPreventivo,
                      String color, TipoCamioneta tipoCamioneta) {
-        super(marca, modelo, anio, nuevo, color);
+        super(id, marca, modelo, anio, nuevo, mantenimientoPreventivo, color);
         this.tipoCamioneta = tipoCamioneta;
     }
 

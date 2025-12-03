@@ -21,9 +21,17 @@ public class Automovil extends Vehiculo implements Serializable {
     public Automovil() {
     }
 
-    public Automovil(String marca, String modelo, int anio, boolean nuevo,
+    @Override
+    public String toCSV()  {
+        return "id: " + super.getId() + ", marca: " + super.getMarca() + ", modelo: " + super.getModelo() + ", año: " +
+                super.getAnio() + ", nuevo: " + super.isNuevo() + ", mantenimiento preventivo: " +
+                super.isMantenimientoPreventivo() + ", color: " + super.getColor() + ", tipo de automovil: " +
+                tipoAutomovil.getDescripcion();
+    }
+
+    public Automovil(int id, String marca, String modelo, int anio, boolean nuevo, boolean mantenimientoPreventivo,
                      String color, TipoAutomovil tipoAutomovil) {
-        super(marca, modelo, anio, nuevo, color);
+        super(id, marca, modelo, anio, nuevo, mantenimientoPreventivo, color);
         this.tipoAutomovil = tipoAutomovil;
     }
 
