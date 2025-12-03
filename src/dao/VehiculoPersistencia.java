@@ -8,13 +8,20 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 
-public class VehiculoPersistencia {
-    private static final String ARCHIVO = "vehiculos.txt";
+import java.util.function.Function;
 
+public class VehiculoPersistencia<T extends Vehiculo> {
+    private static final String ARCHIVO = "vehiculos.txt";
     private static final String ARCHIVO_COLA = "cola_vehiculos_usados.txt";
 
+    private final Function<String, T> parseFunction;
+
+    public VehiculoPersistencia(Function<String, T> parseFunction) {
+        this.parseFunction = parseFunction;
+    }
+
     // CREATE - Agregar un nuevo vehículo
-    public void agregar(Vehiculo vehiculo) throws IOException {
+    public void agregar(T vehiculo) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARCHIVO, true))) {
             writer.write(vehiculo.toCSV());
             writer.newLine();
@@ -26,8 +33,8 @@ public class VehiculoPersistencia {
     }
 
     // READ - Leer todos los vehículos
-    public List<Vehiculo> leerTodos() throws IOException {
-        List<Vehiculo> vehiculos = new ArrayList<>();
+    public List<T> leerTodos() throws IOException {
+        List<T> vehiculos = new ArrayList<>();
         File file = new File(ARCHIVO);
 
         if (!file.exists()) {
@@ -38,7 +45,7 @@ public class VehiculoPersistencia {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 if (!linea.trim().isEmpty()) {
-                    vehiculos.add(Vehiculo.fromCSV(linea));
+                    vehiculos.add(parseFunction.apply(linea));
                 }
             }
         }
@@ -46,9 +53,9 @@ public class VehiculoPersistencia {
     }
 
     // READ - Buscar por ID
-    public Vehiculo buscarPorId(int id) throws IOException {
-        List<Vehiculo> vehiculos = leerTodos();
-        for (Vehiculo v : vehiculos) {
+    public T buscarPorId(int id) throws IOException {
+        List<T> vehiculos = leerTodos();
+        for (T v : vehiculos) {
             if (v.getId() == id) {
                 return v;
             }
@@ -57,8 +64,8 @@ public class VehiculoPersistencia {
     }
 
     // UPDATE - Modificar un vehículo
-    public boolean modificar(Vehiculo vehiculoModificado) throws IOException {
-        List<Vehiculo> vehiculos = leerTodos();
+    public boolean modificar(T vehiculoModificado) throws IOException {
+        List<T> vehiculos = leerTodos();
         boolean encontrado = false;
 
         for (int i = 0; i < vehiculos.size(); i++) {
@@ -80,8 +87,8 @@ public class VehiculoPersistencia {
     }
 
     // DELETE - Eliminar un vehículo
-    public boolean eliminar(int id) throws IOException {
-        List<Vehiculo> vehiculos = leerTodos();
+    public void eliminar(int id) throws IOException {
+        List<T> vehiculos = leerTodos();
         boolean eliminado = false;
 
         for (int i = 0; i < vehiculos.size(); i++) {
@@ -98,14 +105,12 @@ public class VehiculoPersistencia {
         } else {
             System.out.println("Vehículo no encontrado");
         }
-
-        return eliminado;
     }
 
     // Método auxiliar para reescribir todo el archivo
-    private void guardarTodos(List<Vehiculo> vehiculos) throws IOException {
+    private void guardarTodos(List<T> vehiculos) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARCHIVO))) {
-            for (Vehiculo v : vehiculos) {
+            for (T v : vehiculos) {
                 writer.write(v.toCSV());
                 writer.newLine();
             }
@@ -114,13 +119,13 @@ public class VehiculoPersistencia {
 
     // Generar nuevo ID automático
     public int generarNuevoId() throws IOException {
-        List<Vehiculo> vehiculos = leerTodos();
+        List<T> vehiculos = leerTodos();
         if (vehiculos.isEmpty()) {
             return 1;
         }
 
         int maxId = 0;
-        for (Vehiculo v : vehiculos) {
+        for (T v : vehiculos) {
             if (v.getId() > maxId) {
                 maxId = v.getId();
             }
@@ -129,7 +134,7 @@ public class VehiculoPersistencia {
     }
 
     // Guardar Queue a archivo TXT (mantiene el orden)
-    public void agregarColaUsados(Vehiculo vehiculo) throws IOException {
+    public void agregarColaUsados(T vehiculo) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARCHIVO_COLA, true))) {
             writer.write(vehiculo.toCSV());
             writer.newLine();
@@ -154,8 +159,8 @@ public class VehiculoPersistencia {
     }
 
     // Cargar Queue desde archivo TXT (respeta el orden)
-    public Queue<Vehiculo> cargarColaUsados() throws IOException {
-        Queue<Vehiculo> cola = new LinkedList<>();
+    public Queue<T> cargarColaUsados() throws IOException {
+        Queue<T> cola = new LinkedList<>();
         File file = new File(ARCHIVO_COLA);
 
         if (!file.exists()) {
@@ -166,7 +171,7 @@ public class VehiculoPersistencia {
             String linea;
             while ((linea = reader.readLine()) != null) {
                 if (!linea.trim().isEmpty()) {
-                    cola.offer(Vehiculo.fromCSV(linea)); // offer mantiene el orden
+                    cola.offer(parseFunction.apply(linea)); // offer mantiene el orden
                 }
             }
         }

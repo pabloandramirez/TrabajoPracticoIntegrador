@@ -4,7 +4,6 @@ import enums.TipoAutomovil;
 import enums.TipoCamioneta;
 import enums.TipoMotocicleta;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -12,7 +11,8 @@ import java.util.*;
 public class Main {
     static Scanner entrada = new Scanner(System.in);
     static Taller taller = new Taller();
-    public static VehiculoPersistencia vehiculoPersistencia = new VehiculoPersistencia();
+    public static VehiculoPersistencia<Vehiculo> vehiculoPersistencia =
+            new VehiculoPersistencia<>(Vehiculo::fromCSV);
     public static void main(String[] args) throws InterruptedException {
         String opcion;
         System.out.println("Sistema de registro, servicios de Taller y Lavado de vehículos");
@@ -112,7 +112,6 @@ public class Main {
             System.out.println("Ingrese el color del vehículo:");
             String color = entrada.nextLine();
 
-            // Actualizar los datos del vehículo existente
             vehiculoExistente.setMarca(marca);
             vehiculoExistente.setModelo(modelo);
             vehiculoExistente.setAnio(anio);
